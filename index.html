@@ -113,6 +113,8 @@ select,input,textarea{transition:border-color .15s,background .15s}select:focus,
 .sh thead th{background:#fff;height:var(--th,5mm)}
 .sh .md{border-inline-end:1.5px dashed #000}.sh .md+td,.sh .md+th{border-inline-start:0 none}.sh .de{border-inline-end:2px solid #123}
 .sh .nmc{font-weight:600}.sh .sg td{height:10mm}.sh .ad td{height:22mm;background:#fff}.sh .lb{font-weight:700;font-size:14px}
+/* v158: يوم العطلة في ورقة الغياب */
+.sh td.hl{position:relative;padding:0;vertical-align:top}.sh td.hl .hw{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}.sh td.hl svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}.sh td.hl .ht{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#fff;border:1px solid #555;border-radius:2mm;padding:1mm 4mm;font-family:Cairo,Tahoma,sans-serif;font-size:16px;font-weight:400;line-height:1.35;color:#111;white-space:nowrap}.sh td.hl .ht.n6{padding:1mm 2mm}
 .mlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
 .ms{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:right;background:#ffffff14;color:#fff;border:1px solid #ffffff30;border-radius:12px;padding:10px 12px;font-size:15px}
 .ms small{color:var(--mu);white-space:nowrap}.ms.on{background:var(--hi);border-color:var(--gold)}
@@ -622,6 +624,14 @@ $('#m').onclick=e=>{
 function mon(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t}
 const fd=t=>t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate();
 function prange(){const m=mon(sel.w),o=sel.h==2?3:0,a=new Date(m);a.setDate(m.getDate()+o);const b=new Date(a);b.setDate(a.getDate()+2);const iso=t=>t.toISOString().slice(0,10);return sel.man&&sel.pf&&sel.pt?[sel.pf,sel.pt]:[iso(a),iso(b)]}
+/* v158: أيام العطلة — يوم كامل يُحفظ بتاريخه في مكان مستقل (edg_hol)، مشترك بين الأقسام و TaRL */
+const HOLK='edg_hol';
+function holGet(){try{const a=JSON.parse(localStorage.getItem(HOLK)||'[]');return Array.isArray(a)?a.filter(x=>typeof x=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)):[]}catch(e){return []}}
+function holPut(a){try{a=[...new Set(a)].sort().slice(-60);if(a.length)localStorage.setItem(HOLK,JSON.stringify(a));else localStorage.removeItem(HOLK)}catch(e){}}
+const holIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function holDays(days){const H=holGet();return days.map(d=>H.includes(holIso(d)))}
+let HOLSV='';function holSvg(){if(!HOLSV){let o='';for(let k=-100;k<100;k+=4)o+=`<line x1="${k}" y1="100" x2="${k+100}" y2="0" stroke="#9a9a9a" stroke-width="0.35" vector-effect="non-scaling-stroke"/>`;HOLSV=o}return HOLSV}
+function holCells(HD,i,rs){return HD.map(h=>h?(i?'':`<td class="de hl" colspan="8" rowspan="${rs}"><div class="hw"><svg preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">${holSvg()}</svg><span class="ht${HD.length>4?' n6':''}">عـطــلة</span></div></td>`):[0,1,2,3,4,5,6,7].map(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`).join('')).join('')}
 function sheetHTML(cn){
  const r=prange();let a=new Date(r[0]+'T12:00:00'),b=new Date(r[1]+'T12:00:00');if(b<a){const x=a;a=b;b=x}
  const days=[];for(let d=new Date(a);d<=b&&days.length<6;d.setDate(d.getDate()+1)){if(d.getDay()!=0)days.push(new Date(d))}
@@ -629,11 +639,12 @@ function sheetHTML(cn){
  const NM=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DN=days.map(d=>NM[d.getDay()]),N=DN.length;
  const L=S.filter(s=>s.c==cn),n=Math.max(38,L.length+1);
  const cells=f=>Array.from({length:N},()=>[0,1,2,3,4,5,6,7].map(f).join('')).join('');
+ const HD=holDays(days),HC=HD.some(x=>x);
  const ttl=N>=6?'أسبوعية':'النصف أسبوعية';
  let t=`<div class="ph"><div>${hdrR()}</div><div class="tb"><b>ورقة الغياب</b><b>${ttl}</b><small>(${N>1?DN[0]+' - '+DN[N-1]:DN[0]})</small></div><div class="pl"><div><b>القسم:</b> ${esc(cn)}</div><div><b>من:</b> ${fd(a)}</div><div><b>إلى:</b> ${fd(b)}</div></div></div>`;
  t+=`<table class="sh" style="--rh:${Math.min(5.6,(203-(db.school.lg?(db.school.lh||16):0))/n).toFixed(2)}mm"><colgroup><col style="width:9mm"><col style="width:48mm">${'<col>'.repeat(8*N)}</colgroup><thead><tr><th rowspan="3">ر.ت</th><th rowspan="3">اللقب والاسم</th>${DN.map(d=>`<th colspan="8" class="de">${d}</th>`).join('')}</tr><tr>${DN.map(()=>`<th colspan="4" class="md">ص</th><th colspan="4" class="de">م</th>`).join('')}</tr><tr>${cells(i=>`<th class="${i==3?'md':i==7?'de':''}">${(i%4)+1}</th>`)}</tr></thead><tbody>`;
- for(let i=0;i<n;i++)t+=`<tr><td>${i+1}</td><td class="nmc">${L[i]?esc(L[i].n):''}</td>${cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr>`;
- t+=`<tr class="sg"><td colspan="2" class="lb">توقيع الأستاذ(ة)</td>${cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr><tr class="ad"><td colspan="2" class="lb">يُوجَّه إلى الإدارة</td>${'<td colspan="8" class="de"></td>'.repeat(N)}</tr></tbody></table>`;
+ for(let i=0;i<n;i++)t+=`<tr><td>${i+1}</td><td class="nmc">${L[i]?esc(L[i].n):''}</td>${HC?holCells(HD,i,n+1):cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr>`;
+ t+=`<tr class="sg"><td colspan="2" class="lb">توقيع الأستاذ(ة)</td>${HC?holCells(HD,n,n+1):cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr><tr class="ad"><td colspan="2" class="lb">يُوجَّه إلى الإدارة</td>${'<td colspan="8" class="de"></td>'.repeat(N)}</tr></tbody></table>`;
  return t}
 function bindPrn(){
  const upd=()=>{sel.pf=$('#pf').value;sel.pt=$('#pt').value;if(sel.pf)sel.w=sel.pf;sel.man=!!(sel.pf&&sel.pt);go()};
@@ -814,7 +825,7 @@ function setHTML(){
  +sec('ssn','🗓️','الموسم الدراسي',`<div class="fg" style="align-items:center"><div>الموسم الحالي: <b>${esc(yr())}</b></div><button class="btn s xb eq" id="arbtn" style="background:#b45309;color:#fff;border-color:#b45309">🗓️ بدء موسم جديد</button></div><p class="sub" style="margin:8px 0 0">يؤرشف الموسم الحالي وينزّل ملفه، ثم يفرّغ بياناته. تبقى لائحة الأساتذة والترويسة.</p><div id="arbox"></div>`)
  +sec('thm','🎨','المظهر',`<div class="fg"><button class="btn s xb eq thb${lt?' on':''}" data-thm="lt" aria-pressed="${lt}">☀ فاتح</button><button class="btn s xb eq thb${lt?'':' on'}" data-thm="dark" aria-pressed="${!lt}">☾ داكن</button></div>`)
  +sec('adv','⚙️','خيارات متقدمة',`<div class="fg"><button class="btn s xb eq" id="rs">↺ استرجاع الافتراضي</button><button class="btn s xb eq xdel" id="wipe">🗑️ مسح جميع البيانات</button></div>`,'sxd')
- +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.57</div>`}
+ +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.58</div>`}
 
 function bindSet(){
  const sv=()=>{save();svToast();$('#hp').innerHTML=hprev()};
@@ -843,7 +854,7 @@ function wipeAsk(){
  o.innerHTML='<div class="dlgx dlgw" style="background:#0b4a54;border:2px solid #f87171;border-radius:16px;padding:20px;max-width:420px;width:100%;color:#fff"><h3 style="margin:0 0 10px;color:#fca5a5;display:flex;align-items:center;gap:8px">'+XI('alert')+'تحذير: مسح جميع البيانات</h3><p style="margin:0 0 8px;line-height:1.8">سيتم حذف جميع التلاميذ واللوائح المستوردة وزيارات الأولياء وبيانات المقارنة والتحويلات والمغادرين وصور الأنشطة.</p><p style="margin:0 0 14px;line-height:1.8"><b>هذا الحذف نهائي ولا يمكن التراجع عنه.</b> تبقى بيانات الترويسة والشعار والإعدادات كما هي، ويبقى «أرشيف الموسم السابق» إن وُجد (يُحذف من زره في الإعدادات).</p><div style="display:flex;gap:10px"><button class="btn dlgc" id="wpc" style="background:#ffffff26">إلغاء</button><button class="btn xdel" id="wpy">'+XI('eraser')+'تأكيد المسح</button></div></div>';
  document.body.appendChild(o);const c=()=>o.remove();
  $('#wpc').onclick=c;o.onclick=e=>{if(e.target===o)c()};$('#wpc').focus();
- $('#wpy').onclick=()=>{wipeData();c();cur='home';go()}}
+ $('#wpy').onclick=()=>{wipeData();try{localStorage.removeItem(HOLK)}catch(e){}c();cur='home';go()}}
 const sx=s=>INF[s.c+'|'+s.n]||{};
 function yr(){return db.school.yr||DEF.yr}
 function phead(cn,t,y,lb){const sc=db.school;return `<div class="ph"><div>${hdrR()}</div><div class="tb"><b>${t}</b></div><div class="pl"><div><b>${lb||'القسم'}:</b> ${cn}</div><div><b>السنة:</b> ${esc(y||yr())}</div></div></div>`}
@@ -3214,11 +3225,12 @@ function tabSheet(gn){
  const NM=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DN=days.map(d=>NM[d.getDay()]),N=DN.length;
  const L=(TRL().g[gn]||{st:[]}).st,n=Math.max(38,L.length+1);
  const cells=f=>Array.from({length:N},()=>[0,1,2,3,4,5,6,7].map(f).join('')).join('');
+ const HD=holDays(days),HC=HD.some(x=>x);
  const ttl=N>=6?'أسبوعية':'النصف أسبوعية';
  let t=`<div class="ph"><div>${hdrR()}</div><div class="tb"><b>ورقة الغياب</b><b>${ttl}</b><small>(${N>1?DN[0]+' - '+DN[N-1]:DN[0]})</small></div><div class="pl"><div><b>المجموعة:</b> ${esc(gn)}</div><div><b>من:</b> ${fd(a)}</div><div><b>إلى:</b> ${fd(b)}</div></div></div>`;
  t+=`<table class="sh" style="--rh:${Math.min(5.6,(203-(db.school.lg?(db.school.lh||16):0))/n).toFixed(2)}mm"><colgroup><col style="width:9mm"><col style="width:48mm">${'<col>'.repeat(8*N)}</colgroup><thead><tr><th rowspan="3">ر.ت</th><th rowspan="3">اللقب والاسم</th>${DN.map(d=>`<th colspan="8" class="de">${d}</th>`).join('')}</tr><tr>${DN.map(()=>`<th colspan="4" class="md">ص</th><th colspan="4" class="de">م</th>`).join('')}</tr><tr>${cells(i=>`<th class="${i==3?'md':i==7?'de':''}">${(i%4)+1}</th>`)}</tr></thead><tbody>`;
- for(let i=0;i<n;i++)t+=`<tr><td>${i+1}</td><td class="nmc">${L[i]?esc(L[i].n):''}</td>${cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr>`;
- t+=`<tr class="sg"><td colspan="2" class="lb">توقيع الأستاذ(ة)</td>${cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr><tr class="ad"><td colspan="2" class="lb">يُوجَّه إلى الإدارة</td>${'<td colspan="8" class="de"></td>'.repeat(N)}</tr></tbody></table>`;
+ for(let i=0;i<n;i++)t+=`<tr><td>${i+1}</td><td class="nmc">${L[i]?esc(L[i].n):''}</td>${HC?holCells(HD,i,n+1):cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr>`;
+ t+=`<tr class="sg"><td colspan="2" class="lb">توقيع الأستاذ(ة)</td>${HC?holCells(HD,n,n+1):cells(j=>`<td class="${j==3?'md':j==7?'de':''}"></td>`)}</tr><tr class="ad"><td colspan="2" class="lb">يُوجَّه إلى الإدارة</td>${'<td colspan="8" class="de"></td>'.repeat(N)}</tr></tbody></table>`;
  return t}
 function tabHTML(){if(!Object.keys(TRL().g).length)return `<h2>ورقة الغياب (TaRL)</h2>`+trEmpty();trFix();if(!TS.w)TS.w=today();const pr_=tprange();
  return `<div class="noprint"><h2>ورقة الغياب (TaRL)</h2>${trPick()}<div class="fg"><div><label for="tpf">من</label><input type="date" id="tpf" value="${pr_[0]}"></div><div><label for="tpt">إلى</label><input type="date" id="tpt" value="${pr_[1]}"></div></div><div class="seg" style="margin:12px 0"><button class="${TS.h==1&&!TS.man?'on p':''}" id="th1">النصف الأول</button><button class="${TS.h==2&&!TS.man?'on p':''}" id="th2">النصف الثاني</button><button id="tnx">الأسبوع الموالي</button></div><p class="sub">${TS.man?'التواريخ معدّلة يدوياً. اضغط على «النصف الأول» أو «النصف الثاني» لإعادتها تلقائياً.':'التواريخ تُحسب تلقائياً، ويمكنك تعديل «من» و«إلى» يدوياً عند الحاجة.'}</p><div class="btns"><button class="btn s xb" id="tpr">🖨️ طباعة</button><button class="btn s xb" id="tpd">⬇ PDF</button></div><p class="sub" id="pm" aria-live="polite">كل مجموعة تُطبع في صفحة A4 مستقلة.</p></div><div class="ovx cvp">${trSel().map(g=>`<div class="paper pg fill">${tabSheet(g)}</div>`).join('')}</div>`}
@@ -3951,6 +3963,48 @@ table.tc-sv td[data-l]{display:grid;grid-template-columns:70px minmax(0,1fr);ali
 <script>/* v156: زرّا «جيد / مقصر» على الهاتف فوق القائمة الأصلية (القيمة تُحفظ في القائمة نفسها) */
 (function(){function seg(){document.querySelectorAll('table.tc-dx td[data-l] select').forEach(function(s){if(s.nextElementSibling&&s.nextElementSibling.classList.contains('dxseg'))return;var vals=[].slice.call(s.options).filter(function(o){return o.value}).slice(0,2);if(vals.length<2)return;var d=document.createElement('div');d.className='dxseg';d.setAttribute('role','group');vals.forEach(function(o,i){var b=document.createElement('button');b.type='button';b.textContent=o.textContent;b.dataset.v=o.value;if(i==1)b.classList.add('bad');b.onclick=function(){s.value=(s.value===o.value)?'':o.value;s.dispatchEvent(new Event('change',{bubbles:true}));sync()};d.appendChild(b)});function sync(){[].forEach.call(d.children,function(b){var on=s.value===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}s.addEventListener('change',sync);sync();s.after(d)})}
 var g=go;go=function(){var r=g.apply(this,arguments);try{seg()}catch(e){}return r};try{seg()}catch(e){}})();
+</script>
+<style>/* v158: قسم «أيام العطلة» في ورقة الغياب */
+main details.hlx{margin:12px 0 0;border:1px solid #cfdedc;border-radius:12px;background:#fff;padding:0 10px}
+html:not(.lgt) main details.hlx{background:transparent;border-color:#34506f}
+main details.hlx>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700;font-size:14px;color:#0b4a54;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html:not(.lgt) main details.hlx>summary{color:#e7eef6}
+main details.hlx>summary::-webkit-details-marker{display:none}
+main details.hlx>summary::before{content:none!important;display:none!important}
+main details.hlx>summary .eic{margin:0;width:18px;height:18px;color:#0e5c66}
+html:not(.lgt) main details.hlx>summary .eic{color:var(--gold)}
+main details.hlx>summary::after{content:'';margin-inline-start:auto;width:16px;height:16px;flex:none;background-color:var(--mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}
+main details.hlx[open]>summary::after{transform:rotate(180deg)}
+main details.hlx .hlb{font-size:12px;font-weight:700;background:#faeeda;color:#633806;border-radius:99px;padding:0 10px;line-height:1.7;white-space:nowrap}
+main details.hlx .hld{display:flex;gap:6px;padding:2px 0 12px}
+main details.hlx .hld>button{flex:1 1 0;min-width:0;min-height:46px;height:auto;margin:0;border-radius:12px;border:1px solid #cfdedc;background:#fff;color:#0b4a54;padding:5px 2px;font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+main details.hlx .hld>button small{display:block;font-size:11px;font-weight:400;opacity:.8}
+html:not(.lgt) main details.hlx .hld>button{background:#1b2c40;border-color:#34506f;color:#e7eef6}
+main details.hlx .hld>button.on,html:not(.lgt) main details.hlx .hld>button.on{background:#faeeda;border-color:#ef9f27;color:#633806}
+main details.hlx .hld>button.on small{opacity:1}
+main details.hlx .hld.six{gap:4px}
+main details.hlx .hld.six>button{font-size:12px;min-height:44px;border-radius:10px;padding:4px 1px}
+main details.hlx .hld.six>button small{font-size:10.5px}
+@media(max-width:380px){main details.hlx{padding:0 8px}main details.hlx .hld.six{gap:3px}main details.hlx .hld.six>button{font-size:11px;padding:4px 0;border-radius:9px}main details.hlx .hld.six>button small{font-size:10px}}
+@media(max-width:340px){main details.hlx{padding:0 6px}main details.hlx .hld.six{gap:2px}main details.hlx .hld.six>button{font-size:10px;font-weight:600}main details.hlx .hld.six>button small{font-size:9.5px}}
+</style>
+<script>/* v158: أيام العطلة في ورقة الغياب (الأقسام ومجموعات TaRL) — مغلق حتى الضغط عليه */
+(function(){
+ let open=false,pc=typeof cur!=='undefined'?(cur==='tab'?'prn':cur):null;
+ const NM=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],p2=x=>String(x).padStart(2,'0');
+ function rng(){const r=abT()?tprange():prange();let a=new Date(r[0]+'T12:00:00'),b=new Date(r[1]+'T12:00:00');if(isNaN(a)||isNaN(b))return [];if(b<a){const x=a;a=b;b=x}
+  const days=[];for(let d=new Date(a);d<=b&&days.length<6;d.setDate(d.getDate()+1)){if(d.getDay()!=0)days.push(new Date(d))}if(!days.length)days.push(new Date(a));return days}
+ function ui(){if(cur!=='prn')return;const m=document.getElementById('m');if(!m)return;const b1=m.querySelector('#h1,#th1');if(!b1)return;
+  const card=b1.closest('.abcd')||(b1.closest('.seg')||{}).parentNode;if(!card||card.querySelector('.hlx'))return;
+  const days=rng();if(!days.length)return;const H=holGet(),n=days.filter(d=>H.includes(holIso(d))).length;
+  const d=document.createElement('details');d.className='hlx';if(open)d.open=true;
+  d.innerHTML=`<summary>${XI('cal')}<span>أيام العطلة</span>${n?`<span class="hlb">${n==1?'يوم واحد':n==2?'يومان':n+' أيام'}</span>`:''}</summary><div class="hld${days.length>5?' six':''}" role="group" aria-label="أيام العطلة">${days.map(x=>{const k=holIso(x),on=H.includes(k);return `<button type="button" data-hol="${k}" aria-pressed="${on}"${on?' class="on"':''}>${NM[x.getDay()]}<small>${p2(x.getDate())}/${p2(x.getMonth()+1)}</small></button>`}).join('')}</div>`;
+  d.addEventListener('toggle',()=>{open=d.open});
+  d.querySelectorAll('[data-hol]').forEach(b=>b.onclick=()=>{const k=b.dataset.hol,h=holGet(),i=h.indexOf(k);if(i>=0)h.splice(i,1);else h.push(k);holPut(h);open=true;go()});
+  card.appendChild(d)}
+ const _g=go;go=function(){const c0=cur==='tab'?'prn':cur;if(pc!==c0){pc=c0;open=false}const r=_g.apply(this,arguments);try{ui()}catch(e){}return r};
+ try{ui()}catch(e){}
+})();
 </script>
 </body>
 </html>
