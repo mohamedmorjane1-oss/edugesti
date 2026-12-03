@@ -826,7 +826,7 @@ function setHTML(){
  +sec('ssn','🗓️','الموسم الدراسي',`<div class="fg" style="align-items:center"><div>الموسم الحالي: <b>${esc(yr())}</b></div><button class="btn s xb eq" id="arbtn" style="background:#b45309;color:#fff;border-color:#b45309">🗓️ بدء موسم جديد</button></div><p class="sub" style="margin:8px 0 0">يؤرشف الموسم الحالي وينزّل ملفه، ثم يفرّغ بياناته. تبقى لائحة الأساتذة والترويسة.</p><div id="arbox"></div>`)
  +sec('thm','🎨','المظهر',`<div class="fg"><button class="btn s xb eq thb${lt?' on':''}" data-thm="lt" aria-pressed="${lt}">☀ فاتح</button><button class="btn s xb eq thb${lt?'':' on'}" data-thm="dark" aria-pressed="${!lt}">☾ داكن</button></div>`)
  +sec('adv','⚙️','خيارات متقدمة',`<div class="fg"><button class="btn s xb eq" id="rs">↺ استرجاع الافتراضي</button><button class="btn s xb eq xdel" id="wipe">🗑️ مسح جميع البيانات</button></div>`,'sxd')
- +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.59</div>`}
+ +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.60</div>`}
 
 function bindSet(){
  const sv=()=>{save();svToast();$('#hp').innerHTML=hprev()};
@@ -3505,7 +3505,7 @@ const MAB_MN={'شتنبر':9,'سبتمبر':9,'أكتوبر':10,'اكتوبر':1
 const MAB_MA=['','يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
 const MAB_DW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MAB_T=[5,10,15,20,40];
-let MAB={lv:'',c:'',m:'',t:10,o1:false,o2:false,o3:false,q:'',k:'',om:{},msg:'',err:''};
+let MAB={lv:'',c:'',m:'',t:10,o1:false,o2:false,o3:false,ow:false,q:'',k:'',om:{},msg:'',err:''};
 function mabD(){const d=db.ma;return d&&typeof d=='object'&&d.mo&&typeof d.mo=='object'?d:{v:1,st:{},mo:{}}}
 function mabMonths(){return Object.keys(mabD().mo).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort()}
 function mabMl(k){const m=+String(k).slice(5);return MAB_MA[m]||k}
@@ -3574,10 +3574,10 @@ function mabHTML(){mabFix();const MSG=MAB.msg,ERR=MAB.err;MAB.msg='';MAB.err='';
  let h=`<div class="noprint mab"><h2>الغياب الشهري</h2>`;
  h+=`<div class="card mabk" style="display:block">`;
  if(has)h+=`<div class="fg"><div><label for="mabl">المستوى</label><select id="mabl">${opt('','كل المستويات',!MAB.lv)}${lvl.map(l=>opt(l,LV[l]||l,MAB.lv==l)).join('')}</select></div><div><label for="mabc">القسم</label><select id="mabc">${opt('','كل الأقسام',!MAB.c)}${cs.filter(c=>!MAB.lv||lvOf(c)==MAB.lv).map(c=>opt(c,c,MAB.c==c)).join('')}</select></div><div><label for="mabm">الشهر</label><select id="mabm">${opt('*','مجموع الأشهر',MAB.m==='*')}${ms.map(k=>opt(k,mabMlY(k),MAB.m==k)).join('')}</select></div><div><label for="mabt">الحد</label><select id="mabt">${MAB_T.map(t=>opt(String(t),t+' فما فوق',+MAB.t==t)).join('')}</select></div></div>`;
- h+=`<input type="file" accept="application/*,text/*,.xlsx,.xls" id="mabf" multiple style="display:none" aria-label="ملفات الغياب الشهري"><div class="btns" style="margin-top:10px"><button class="btn s xb" id="mabi" style="width:100%">${XI('dl')}استيراد ملفات شهر</button></div>`;
+ h+=`<input type="file" accept="application/*,text/*,.xlsx,.xls" id="mabf" multiple style="display:none" aria-label="ملفات الغياب الشهري"><div class="btns mabib" style="margin-top:10px"><button class="btn s xb" id="mabi">${XI('dl')}استيراد ملفات شهر</button>${mabDelOk()?`<button class="btn s xb mabdx" id="mabx" aria-label="حذف ${esc(mabDelLb())}">${XI('trash',20)}</button><button class="btn s xb mabdy" id="mabxy" hidden>حذف ${esc(mabDelLb())}؟ اضغط للتأكيد</button><button class="btn s xb mabdn" id="mabxn" hidden aria-label="إلغاء">${XI('x',20)}</button>`:''}</div>`;
  if(!has)h+=`<p class="sub" style="margin:8px 0 0">صدّر من مسار ملف الغياب الشهري لكل قسم، ثم اختر كل الملفات دفعة واحدة. يتعرف التطبيق على القسم والشهر من الملف نفسه.</p>`;
  h+=`<p class="mabmsg" id="mabmsg" aria-live="polite">${MSG?`<span class="okb" style="margin-top:8px">${esc(MSG)}</span>`:''}${ERR?`<span class="exn er" style="display:block">${esc(ERR)}</span>`:''}</p>`;
- const mi=mabMiss();if(has&&mi.length)h+=`<p class="exn mabw">${XI('alert')} <span>${esc(mabMl(MAB.m))}: أقسام لم تُستورد بعد${MAB.lv&&!MAB.c?' في '+esc(LV[MAB.lv]):''}: ${mi.length}<span class="mabcl">${mi.map(c=>`<bdi dir="ltr">${esc(c)}</bdi>`).join('')}</span></span></p>`;
+ const mi=mabMiss();if(has&&mi.length)h+=`<details class="exn mabw mabwd" id="mabwd"${MAB.ow?' open':''}><summary>${XI('alert')} <span>${esc(mabMl(MAB.m))}: أقسام لم تُستورد بعد${MAB.lv&&!MAB.c?' في '+esc(LV[MAB.lv]):''}: ${mi.length}</span></summary><span class="mabcl">${mi.map(c=>`<bdi dir="ltr">${esc(c)}</bdi>`).join('')}</span></details>`;
  h+=`</div>`;
  if(!has)return h+`<p class="empty">لم يُستورد أي شهر بعد.</p></div>`;
  /* ٣ */
@@ -3593,8 +3593,27 @@ function mabHTML(){mabFix();const MSG=MAB.msg,ERR=MAB.err;MAB.msg='';MAB.err='';
  const rn=x=>String(Math.round(x*10)/10);
  h+=`<details class="card mabs" id="mab2" style="display:block;margin-top:10px"${MAB.o2?' open':''}><summary class="mabsum"><span class="mabic">${XI('bars',19)}</span><span>الإحصاء الشهري</span></summary><p class="sub" style="margin:8px 0">${esc(mabPer())} — <bdi>${esc(mabScope())}</bdi></p><div class="mabst"><div><small>مجموع الساعات</small><b>${rn(T)}</b></div><div><small>غير مبرر</small><b>${T?Math.round(U*100/T):0}%</b></div><div class="mab3b"><small>40 ساعة فما فوق</small><b>${n40}</b></div><div class="mab2b"><small>من 20 إلى 39</small><b>${n20}</b></div></div>`;
  if(!MAB.c&&rk.length)h+=`<p class="sub" style="margin:12px 0 4px">ترتيب الأقسام (الأكثر غياباً)</p><ol class="mabrk">${rk.map(c=>`<li><span>${esc(c)}</span><b>${rn(CT[c])} س</b></li>`).join('')}</ol>`;
+ h+=mabTrHTML();
  h+=`</details>`;
  return h+`</div><div id="mabPrint" class="ovx"></div>`}
+/* v160: تطور الغياب عبر الأشهر + حذف شهر مستورد */
+function mabTrData(){const d=mabD(),R=[];mabMonths().forEach(m=>{const M=d.mo[m]||{};if(!Object.keys(M.cl||{}).some(mabIn))return;let u=0,j=0;const a=M.a||{};for(const kk in a){const x=a[kk];if(!Array.isArray(x)||!mabIn(x[0]))continue;u+=+x[1]||0;j+=+x[2]||0}const r2=v=>Math.round(v*100)/100;R.push({m,u:r2(u),j:r2(j),t:r2(u+j)})});R.forEach((r,i)=>{r.dl=i?Math.round((r.t-R[i-1].t)*100)/100:null});return R}
+function mabDlTx(v){return v==null?'—':v>0?'↑ '+v:v<0?'↓ '+Math.abs(v):'0'}
+function mabTrHTML(){const R=mabTrData();if(!R.length)return '';const mx=Math.max(1,...R.map(r=>r.t)),pc=v=>Math.round(v*1000/mx)/10;
+ let h=`<div class="mabtr"><p class="sub mabtrh">${XI('bars',17)}<span>تطور الغياب عبر الأشهر — <bdi>${esc(mabScope())}</bdi></span></p>`;
+ h+=`<div class="mablg"><span><i class="mabsj"></i>مبرر</span><span><i class="mabsu"></i>غير مبرر</span></div>`;
+ h+=`<div class="mabch2" role="img" aria-label="تطور مجموع ساعات الغياب حسب الأشهر">${R.map(r=>`<div class="mabcol"><small>${r.t}</small><div class="mabbar" style="height:${pc(r.t)}%"><i class="mabsu" style="flex:${r.u}"></i><i class="mabsj" style="flex:${r.j}"></i></div><span>${esc(mabMl(r.m))}</span></div>`).join('')}</div>`;
+ h+=`<table class="mabtt"><thead><tr><th>الشهر</th><th>مبرر</th><th>غير مبرر</th><th>المجموع</th><th>التغير</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(mabMl(r.m))}</td><td>${r.j}</td><td>${r.u}</td><td>${r.t}</td><td class="${r.dl>0?'mabup':r.dl<0?'mabdw':'mabz'}">${mabDlTx(r.dl)}</td></tr>`).join('')}</tbody></table>`;
+ h+=`<div class="btns xrb" style="margin-top:10px"><button class="btn s xb" id="mabtpr">${XI('print')}طباعة</button><button class="btn s xb" id="mabtpd">⬇ PDF</button></div><p class="sub" id="mabtpm" aria-live="polite"></p></div>`;return h}
+function mabTrPages(){const R=mabTrData();return tblPages('تطور الغياب عبر الأشهر',[['الشهر',''],['مبرر','24mm'],['غير مبرر','24mm'],['المجموع','24mm'],['التغير','26mm']],R.map(r=>[mabMlY(r.m),r.j,r.u,r.t,mabDlTx(r.dl)]),{cn:esc(mabScope()),cl:MAB.c?'القسم':'الأقسام',per:30,fm:13})}
+function mabDelCls(){if(!MAB.m||MAB.m==='*')return [];const M=mabD().mo[MAB.m];return M?Object.keys(M.cl||{}).filter(mabIn):[]}
+function mabDelOk(){return mabDelCls().length>0}
+function mabDelLb(){return mabMlY(MAB.m)+(MAB.c?' — '+MAB.c+' فقط':MAB.lv?' — '+(LV[MAB.lv]||MAB.lv):' (كل الأقسام)')}
+function mabDel(){const cs=mabDelCls();if(!cs.length)return;const d=JSON.parse(JSON.stringify(mabD())),M=d.mo[MAB.m],lb=mabDelLb();
+ cs.forEach(c=>{delete M.cl[c];for(const k of Object.keys(M.a||{}))if(M.a[k][0]===c)delete M.a[k]});
+ if(!Object.keys(M.cl).length)delete d.mo[MAB.m];if(!Object.keys(d.mo).length){d.st={};d.cc={}}
+ const old=db.ma;db.ma=d;save();if(document.getElementById('svfail')){db.ma=old;save();MAB.err='تعذّر الحفظ في هذا الجهاز. لم يُحذف شيء.';MAB.msg='';return}
+ MAB.msg='تم حذف '+lb+'.';MAB.err=''}
 function mabSug(){const q=nzq(MAB.q).trim();if(!q||q.length<2)return '';const d=mabD(),ws=q.split(' ').filter(Boolean),R=[];
  for(const k in d.st){const t=nzq(d.st[k]+' '+k);if(ws.every(w=>t.includes(w))){R.push(k);if(R.length>=8)break}}
  if(!R.length)return '<p class="sub" style="margin:6px 0">لا نتيجة.</p>';
@@ -3607,8 +3626,8 @@ function mabCard(k){const d=mabD();if(!d.st[k])return '';const ms=mabMonths(),ro
  if(!rows.length)return h+`<p class="sub" style="margin:8px 0 0">لا غياب مسجل في الأشهر المستوردة.</p></div>`;
  h+=`<div class="mabmh"><span>الشهر</span><span>مبرر</span><span>غ.م</span><span>المجموع</span></div>`;
  rows.forEach(([m,x])=>{const t=(+x[1]||0)+(+x[2]||0),D=mabDays(x[3]),y=+m.slice(0,4),mo=+m.slice(5);
-  h+=`<details class="mabmo" data-mabo="${m}"${MAB.om[k+'|'+m]?' open':''}><summary><span>${esc(mabMl(m))}</span><span>${r2(+x[2]||0)}</span><span>${r2(+x[1]||0)}</span><span><span class="mabp ${mabCol(t)}">${r2(t)}</span></span></summary><div class="mabdl">${D.length?`<div class="mabdr mabdh"><span>التاريخ</span><span>الساعات</span><span>الحالة</span></div>`+D.map(z=>{const dt=new Date(y,mo-1,z.d);return `<div class="mabdr"><span>${MAB_DW[dt.getDay()]} ${String(z.d).padStart(2,'0')}/${String(mo).padStart(2,'0')}</span><span>${z.h}</span><span class="${z.s=='j'?'mabj':z.s=='u'?'mabu':''}">${z.s=='j'?'مبرر':z.s=='u'?'غير مبرر':'—'}</span></div>`}).join(''):'<p class="sub" style="margin:4px 0">لا تفاصيل أيام.</p>'}</div></details>`});
- const T=tu+tj;h+=`<div class="mabmh mabtot"><span>المجموع</span><span>${r2(tj)}</span><span>${r2(tu)}</span><span><span class="mabp ${mabCol(T)}">${r2(T)}</span></span></div></div>`;return h}
+  h+=`<details class="mabmo" data-mabo="${m}"${MAB.om[k+'|'+m]?' open':''}><summary><span>${esc(mabMl(m))}</span><span>${r2(+x[2]||0)}</span><span>${r2(+x[1]||0)}</span><span><span class="mabp ${mabCol(t)}">${r2(t)}</span></span></summary><div class="mabdl">${D.length?`<div class="mabdr mabdh"><span>التاريخ</span><span>الساعات</span><span>الحالة</span></div>`+D.map(z=>{const dt=new Date(y,mo-1,z.d);return `<div class="mabdr"><span>${MAB_DW[dt.getDay()]} ${String(z.d).padStart(2,'0')}/${String(mo).padStart(2,'0')}</span><span>${z.h}</span><span class="${z.s=='j'?'mabj':z.s=='u'?'mabu':''}">${z.s=='j'?'مبرر':z.s=='u'?'غير مبرر':'—'}</span></div>`}).join('')+`<div class="mabnd">عدد أيام الغياب: ${new Set(D.map(z=>z.d)).size}</div>`:'<p class="sub" style="margin:4px 0">لا تفاصيل أيام.</p>'}</div></details>`});
+ const T=tu+tj;if(rows.length<2)return h+`</div>`;h+=`<div class="mabmh mabtot"><span>المجموع</span><span>${r2(tj)}</span><span>${r2(tu)}</span><span><span class="mabp ${mabCol(T)}">${r2(T)}</span></span></div></div>`;return h}
 function mabPages(L){const rows=L.map((r,i)=>[i+1,r.nm,r.c,r.j,r.u,r.t]),U=L.reduce((s,r)=>s+r.u,0),J=L.reduce((s,r)=>s+r.j,0),r2=x=>Math.round(x*100)/100;
  const pre=`<div class="mabpre"><b>لائحة التلاميذ المتكرري الغياب</b> — ${esc(mabPer())} — ${MAB.t} ساعات فما فوق<br>عدد التلاميذ: ${L.length} — مجموع الساعات: ${r2(U+J)} (مبرر ${r2(J)} / غير مبرر ${r2(U)})</div>`;
  let h=tblPages('لائحة التلاميذ المتكرري الغياب',[['ر.ت','9mm'],['الاسم الكامل',''],['القسم','26mm'],['مبرر','16mm'],['غير مبرر','18mm'],['المجموع','18mm']],rows,{cn:esc(mabScope()),cl:MAB.c?'القسم':'الأقسام',per:30,fm:13,pre});
@@ -3621,6 +3640,10 @@ function bindMab(){const q=s=>document.querySelector(s);
  const t=q('#mabt');if(t)t.onchange=()=>{MAB.t=+t.value;rr()};
  const f=q('#mabf'),b=q('#mabi');if(b&&f){b.onclick=()=>f.click();f.onchange=async()=>{const fs=[...f.files];f.value='';if(!fs.length)return;b.disabled=true;const mm=q('#mabmsg');if(mm)mm.innerHTML='<span class="okb" style="margin-top:8px">جارٍ الاستيراد…</span>';try{await mabImport(fs)}catch(e){MAB.err='تعذّر الاستيراد.'}go()}}
  ['1','2','3'].forEach(i=>{const d=q('#mab'+i);if(d)d.ontoggle=()=>{MAB['o'+i]=d.open}});
+ const wd=q('#mabwd');if(wd)wd.ontoggle=()=>{MAB.ow=wd.open};
+ const xb=q('#mabx'),xy=q('#mabxy'),xn=q('#mabxn');if(xb&&xy&&xn&&b){let tm=0;const arm=on=>{clearTimeout(tm);b.hidden=on;xb.hidden=on;xy.hidden=!on;xn.hidden=!on;if(on)tm=setTimeout(()=>arm(false),6000)};xb.onclick=()=>arm(true);xn.onclick=()=>arm(false);xy.onclick=()=>{clearTimeout(tm);mabDel();go()}}
+ const tp=q('#mabtpr');if(tp)tp.onclick=()=>{if(!mabTrData().length)return;q('#mabPrint').innerHTML=mabTrPages();doPrint()};
+ const td=q('#mabtpd');if(td)td.onclick=()=>{if(!mabTrData().length)return;const mm=q('#mabtpm'),fn='تطور-الغياب-'+String(mabScope()).replace(/\s+/g,'-')+'.pdf';if(!(window.html2canvas&&window.jspdf)){q('#mabPrint').innerHTML=mabTrPages();pdfOut([...document.querySelectorAll('#mabPrint .pg')],fn,mm);return}const d=document.createElement('div');d.innerHTML=mabTrPages();pdfOut([...d.querySelectorAll('.pg')],fn,mm)};
  const pr=q('#mabpr');if(pr)pr.onclick=()=>{const L=mabList();if(!L.length)return;q('#mabPrint').innerHTML=mabPages(L);doPrint()};
  const pd=q('#mabpd');if(pd)pd.onclick=()=>{const L=mabList(),mm=q('#mabpm');if(!L.length)return;const fn='الغياب-الشهري-'+String(mabPer()).replace(/\s+/g,'-')+'-'+String(mabScope()).replace(/\s+/g,'-')+'.pdf';if(!(window.html2canvas&&window.jspdf)){q('#mabPrint').innerHTML=mabPages(L);pdfOut([...document.querySelectorAll('#mabPrint .pg')],fn,mm);return}const d=document.createElement('div');d.innerHTML=mabPages(L);pdfOut([...d.querySelectorAll('.pg')],fn,mm)};
  document.querySelectorAll('[data-mabk]').forEach(r=>r.onclick=()=>{MAB.k=r.dataset.mabk;MAB.q=mabD().st[MAB.k]||'';MAB.o3=true;go();const d=q('#mab3');if(d)try{d.scrollIntoView({block:'start'})}catch(e){}});
@@ -4180,6 +4203,26 @@ main details.hlx .hld.six>button small{font-size:10.5px}
 main .mab details>summary.mabsum::before{order:9;margin-inline-end:0;margin-inline-start:.35em}
 .mabcl{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}.mabcl>bdi{background:#ffffff1f;border-radius:6px;padding:0 6px;font-size:12px}.lgt .mabcl>bdi{background:#fde68a80}
 .mabmo>summary::before{display:none!important;content:none!important}
+/* v160 */
+main .mab .mabib{display:flex!important;flex-wrap:nowrap!important;gap:8px}main .mab .mabib>[hidden]{display:none!important}
+main .mab .mabib>#mabi,main .mab .mabib>#mabxy{flex:1 1 auto!important;width:auto!important;min-width:0}
+main .mab .mabib>.mabdx,main .mab .mabib>.mabdn{flex:0 0 52px!important;width:52px!important;max-width:52px;padding-left:0!important;padding-right:0!important}
+main .mab .mabib>.mabdx{background:transparent!important;border:1.5px solid #E24B4A!important;color:#f09595!important;box-shadow:none!important}.lgt main .mab .mabib>.mabdx,main.lgt .mab .mabib>.mabdx{color:#a32d2d!important}
+main .mab .mabib>.mabdy{background:#A32D2D!important;color:#fff!important;border:0!important;box-shadow:none!important}
+main .mab .mabib>.mabdn{background:transparent!important;border:1px solid var(--mu)!important;color:var(--mu)!important;box-shadow:none!important}
+.mab details.mabwd{display:block}.mab .mabwd>summary{display:flex;gap:6px;align-items:flex-start;cursor:pointer}.mab .mabwd>summary>span{flex:1}
+main .mab details.mabwd>summary::before{order:9;margin-inline-end:0;margin-inline-start:.35em}.mab .mabwd>.mabcl{margin-top:8px}
+.mabnd{text-align:center;border-top:1px solid #ffffff26;margin-top:6px;padding-top:7px;font-size:13px;color:var(--mu)}.lgt .mabnd{border-top-color:#cfe3da}
+.mabtr{margin-top:16px}.mabtrh{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.mablg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-bottom:6px}.mablg span{display:inline-flex;align-items:center;gap:5px}.mablg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.mabsj{background:#9fc9f2}.mabsu{background:#257de0}
+.mabch2{display:flex;align-items:flex-end;gap:10px;height:170px;padding:0 4px;border-bottom:1px solid #ffffff26}.lgt .mabch2{border-bottom-color:#cfe3da}
+.mabcol{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative;padding-bottom:20px}
+.mabcol>small{font-size:11px;color:var(--mu)}.mabcol>span{position:absolute;bottom:0;font-size:11px;color:var(--mu);white-space:nowrap}
+.mabbar{width:100%;max-width:26px;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:2px}.mabbar>i{display:block;min-height:0}
+.mabtt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.mabtt th{font-size:12px;color:var(--mu);font-weight:700;padding:6px 2px;border-bottom:1px solid #ffffff26;text-align:center}.mabtt td{padding:6px 2px;text-align:center;border-bottom:1px solid #ffffff14}.mabtt th:first-child,.mabtt td:first-child{text-align:right}
+.lgt .mabtt th{border-bottom-color:#cfe3da}.lgt .mabtt td{border-bottom-color:#e3eee9}
+.mabup{color:#fca5a5}.mabdw{color:#86efac}.mabz{color:var(--mu)}.lgt .mabup{color:#a32d2d}.lgt .mabdw{color:#27500a}
 </style>
 <script>/* v158: أيام العطلة في ورقة الغياب (الأقسام ومجموعات TaRL) — مغلق حتى الضغط عليه */
 (function(){
