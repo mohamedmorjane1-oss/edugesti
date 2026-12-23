@@ -125,7 +125,7 @@ select,input,textarea{transition:border-color .15s,background .15s}select:focus,
 .mlt .mbox{border:.3mm solid #000;border-radius:3mm;padding:3mm 5mm;margin:0 0 4mm;text-align:center;line-height:1.9}
 .mlt .mln{margin:2mm 0}.mlt .mob{font-size:15px;border-bottom:.5mm solid #000;display:inline-block;padding-bottom:1mm;margin:3mm 0;align-self:flex-start}
 .mlt .mmid{text-align:center;margin:4mm 0}
-.lt{width:100%;border-collapse:collapse;font-size:11px;margin:3mm 0}.lt th,.lt td{border:.3mm solid #000;padding:1.2mm 1.5mm;text-align:center}
+.lt{width:100%;border-collapse:collapse;font-size:11px;margin:3mm 0}.lt th,.lt td{border:.3mm solid #000;padding:1.2mm 1.5mm;text-align:center}.lt.ltc th,.lt.ltc td{padding-top:.7mm;padding-bottom:.7mm}.mlt.mtt .msg{margin-top:6mm}.mlt.mtt .mmid{margin:2.5mm 0}
 .mlt .mrm{margin-top:4mm;border-top:.3mm dashed #000;padding-top:3mm;font-size:12px}
 .mlt .msg{margin-top:12mm;font-size:13px}
 .mlt .mhe{display:flex;flex-direction:column;align-items:center;gap:1mm;text-align:center;font-size:13px;margin-bottom:2mm}.mlt .mhr2{border:0;border-top:.5mm solid #000;margin:2mm 0 5mm;width:100%}
@@ -826,7 +826,7 @@ function setHTML(){
  +sec('ssn','🗓️','الموسم الدراسي',`<div class="fg" style="align-items:center"><div>الموسم الحالي: <b>${esc(yr())}</b></div><button class="btn s xb eq" id="arbtn" style="background:#b45309;color:#fff;border-color:#b45309">🗓️ بدء موسم جديد</button></div><p class="sub" style="margin:8px 0 0">يؤرشف الموسم الحالي وينزّل ملفه، ثم يفرّغ بياناته. تبقى لائحة الأساتذة والترويسة.</p><div id="arbox"></div>`)
  +sec('thm','🎨','المظهر',`<div class="fg"><button class="btn s xb eq thb${lt?' on':''}" data-thm="lt" aria-pressed="${lt}">☀ فاتح</button><button class="btn s xb eq thb${lt?'':' on'}" data-thm="dark" aria-pressed="${!lt}">☾ داكن</button></div>`)
  +sec('adv','⚙️','خيارات متقدمة',`<div class="fg"><button class="btn s xb eq" id="rs">↺ استرجاع الافتراضي</button><button class="btn s xb eq xdel" id="wipe">🗑️ مسح جميع البيانات</button></div>`,'sxd')
- +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.60</div>`}
+ +`<div class="cpy"><b>EduGesti</b>© 2026 Mohamed Morjane. All rights reserved.<br>Version 1.61</div>`}
 
 function bindSet(){
  const sv=()=>{save();svToast();$('#hp').innerHTML=hprev()};
@@ -1179,7 +1179,7 @@ function mEsc(lt,M){
  const last=chunks.length-1,tot=chunks.length;
  return chunks.map((rw,j)=>{
   let h='<div class="paper pg mlt">'+head;
-  if(j==0)h+=`<div class="mln"><b>من مدير مؤسسة : ${esc(s.sc)}</b></div><div class="mln"><b>المديرية الإقليمية : عمالة : ${esc(s.dr)}</b></div><div class="mln mmid mto"><b>إلــــــــى</b></div><div class="mln mmid"><b>السيد المدير الإقليمي لوزارة التربية الوطنية</b></div><div class="mln mmid"><b>المديرية الإقليمية : ${esc(g.p)||'…………………'}</b></div><div class="mln mob"><b>الموضــــوع : طلب تدخل بشأن إرسال ملف مدرسي</b></div><div class="mln mmid"><b>سلام تام بوجود مولانا الإمام المؤيد بالله</b></div><div class="mln">بعد، فبعلاقة بالموضوع المشار إليه أعلاه، يشرفني سيدي أن أطلب منكم التدخل بشأن مراسلة الملف المدرسي للتلميذ(ة) :</div>`;
+  if(j==0)h+=`<div class="mln"><b>من مدير مؤسسة : ${esc(s.sc)}</b></div><div class="mln"><b>المديرية الإقليمية : عمالة : ${esc(s.dr)}</b></div><div class="mln mmid mto"><b>إلــــــــى</b></div><div class="mln mmid"><b>السيد المدير الإقليمي لوزارة التربية الوطنية</b></div><div class="mln mmid"><b>المديرية الإقليمية : ${esc(g.p)||'…………………'}</b></div><div class="mln mob"><b>الموضــــوع : طلب تدخل بشأن إرسال ${lt.L.length>1?'ملفات مدرسية':'ملف مدرسي'}</b></div><div class="mln mmid"><b>سلام تام بوجود مولانا الإمام المؤيد بالله</b></div><div class="mln">بعد، فبعلاقة بالموضوع المشار إليه أعلاه، يشرفني سيدي أن أطلب منكم التدخل بشأن مراسلة ${lt.L.length>1?'الملفات المدرسية للتلاميذ':'الملف المدرسي للتلميذ(ة)'} :</div>`;
   else h+=`<div class="mln"><b>تتمة طلب التدخل بشأن مؤسسة ${esc(g.n)}</b></div>`;
   h+=table(rw);
   if(j==last){
@@ -1192,26 +1192,37 @@ function mPages(lt,M,kd){
  const ids=new Set(lt.L.map(x=>x.k)),pm=[];
  const prior=m=>{const a=+m.no,b=+lt.no;return a&&b?a<b:String(m.dt)<String(M.dt)};
  (db.mail||[]).filter(m=>m.t==kd&&m.ks.some(k=>ids.has(k))&&prior(m)).sort((a,b)=>String(a.dt).localeCompare(String(b.dt))).forEach(m=>pm.push(m));
- const snd=kd=='snd',obj=snd?'إرسال الوثائق المدرسية للتلميذ(ة):':'طلب الوثائق المدرسية للتلميذ(ة):',
-  body=snd?'وبعد، يشرفني أن أرسل إليكم الوثائق المدرسية للتلاميذ المبينة في الجدول أسفله:':'وبعد، يشرفني أن أطلب منكم موافاتي بالوثائق المدرسية للتلاميذ في الجدول أسفله:';
+ const snd=kd=='snd',obj=(snd?'إرسال ':'طلب ')+(lt.L.length>1?'ملفات مدرسية':'ملف مدرسي'),
+  body='وبعد، يشرفني أن '+(snd?'أرسل إليكم ':'أطلب منكم موافاتي ')+(lt.L.length>1?(snd?'الملفات المدرسية':'بالملفات المدرسية')+' للتلاميذ المبينين':(snd?'الملف المدرسي':'بالملف المدرسي')+' للتلميذ(ة) المبين(ة)')+' في الجدول أسفله:';
  const split=lt.L.every(x=>x.r.ln!=null&&x.r.fn!=null);
  const hd=['الاسم الكامل','رمز مسار','المستوى','نوع التحويل','تاريخ التحويل',snd?'المديرية المستقبِلة':'المديرية الأصلية',snd?'أكاديمية الاستقبال':'الأكاديمية الأصلية'];
  const rows=lt.L.map(x=>{const r=x.r;return [esc(r.n),esc(x.k),esc(r.lv||''),snd?'مغادر':(/اشهاد/.test(N_(r.ty))?'إشهادي':'وافد'),esc(r.dt||''),esc(String(r.p||'').replace(/^(إقليم|عمالة)\s*:\s*/,'')),esc(r.a||'')]});
- const FIRST=7,NEXT=16,chunks=[];let i=0;chunks.push(rows.slice(0,FIRST));i=FIRST;while(i<rows.length){chunks.push(rows.slice(i,i+NEXT));i+=NEXT}
- const table=rw=>`<table class="lt"><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rw.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const table=(rw,t)=>`<table class="lt${t?' ltc':''}"><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rw.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const head=`<div class="mh"><div class="mhr"><b>${esc(s.mn||'')}</b><div>${esc(s.ac)} : ${esc(s.rg)}</div><div>المديرية الإقليمية : ${esc(s.dr)}</div><div>مؤسسة : ${esc(s.sc)}</div></div>${s.lg?`<div class="mhc"><img src="${s.lg}" style="height:${s.lh||16}mm" alt=""></div>`:'<div class="mhc"></div>'}<div class="mhl"><b>في : ${dAr(M.dt)}</b></div></div>`;
- const last=chunks.length-1,tot=chunks.length;
- return chunks.map((rw,j)=>{
-  let h='<div class="paper pg mlt">'+head;
-  if(j==0){
+ const page=(rw,first,end,t,num)=>{
+  let h='<div class="paper pg mlt'+(t?' mtt':'')+'">'+head;
+  if(first){
    h+=`<div class="mbox"><div>من السيد(ة) مدير(ة) : ${esc(s.sc)}</div><div>إلى السيد(ة) مدير(ة) : ${esc(g.n)}</div><div>الأكاديمية الجهوية للتربية والتكوين بـ : ${esc(g.a)||'…………………'}</div><div>المديرية الإقليمية بـ : ${esc(g.p)||'…………………'}</div><div>تحت إشراف السيد(ة) المدير(ة) الإقليمي(ة) بـ : ${esc(pv)}</div></div>
    <div class="mln"><b>رقم الإرسال : ${esc(lt.no)}</b></div><div class="mln mob"><b>الموضوع : ${obj}</b></div><div class="mln"><b>المرجع : ${esc(M.ref)}</b></div><div class="mln mmid"><b>سلام تام بوجود مولانا الإمام المؤيد بالله</b></div><div class="mln">${body}</div>`}
   else h+=`<div class="mln"><b>تتمة رسالة رقم ${esc(lt.no)} إلى ${esc(g.n)}</b></div>`;
-  h+=table(rw);
-  if(j==last){
+  h+=table(rw,t);
+  if(end){
    if(pm.length&&M.rem!==false)h+=`<div class="mrm"><b>تذكير بالمراسلة/المراسلات السابقة :</b>${pm.map((m,q)=>`<div>- المراسلة ${ORD_[q]||(q+1)} بتاريخ: ${esc(m.dt)} (رقم الإرسال ${esc(m.no)})</div>`).join('')}</div>`;
    h+='<div class="msg"><b>ختم وتوقيع السيد(ة) مدير(ة) المؤسسة :</b></div>'}
-  h+=(tot>1?`<div class="pgn">صفحة ${j+1} / ${tot}</div>`:'')+'</div>';return h}).join('')}
+  return h+num+'</div>'};
+ /* v161: قياس ارتفاع الصفحة قبل تقسيم الجدول */
+ const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden';document.body.appendChild(box);
+ const fits=(rw,first,end,t)=>{box.innerHTML=page(rw,first,end,t,'<div class="pgn">0</div>');const e=box.firstChild;return e.scrollHeight<=e.clientHeight+1};
+ const chunks=[];let tight=false;
+ if(rows.length<=15&&fits(rows,true,true,false))chunks.push(rows);
+ else if(rows.length<=18&&fits(rows,true,true,true)){chunks.push(rows);tight=true}
+ else{let i=0;while(i<rows.length){const f=!chunks.length;if(!f&&fits(rows.slice(i),false,true,false)){chunks.push(rows.slice(i));break}
+   let n=1;while(i+n<rows.length&&fits(rows.slice(i,i+n+1),f,false,false))n++;
+   if(i+n>=rows.length&&n>1)n--;
+   chunks.push(rows.slice(i,i+n));i+=n}}
+ box.remove();
+ const tot=chunks.length;
+ return chunks.map((rw,j)=>page(rw,j==0,j==tot-1,tight,tot>1?`<div class="pgn">صفحة ${j+1} / ${tot}</div>`:'')).join('')}
 function bindMail(){
  const kd=mKind(),D=mData(),M=mSt(),$$=s=>document.querySelector(s);
  const clean=x=>T_(x).replace(/^(إقليم|عمالة)\s*:\s*/,'');
